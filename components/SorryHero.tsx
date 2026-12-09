@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import { CloudRain, RotateCcw, Sun, Heart } from 'lucide-react';
 import RainCanvas from './RainCanvas';
 
@@ -17,6 +17,15 @@ export default function SorryHero() {
   const [isForgiven, setIsForgiven] = useState(false);
   const [replayKey, setReplayKey] = useState(0);
   const [imgError, setImgError] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 767px)');
+    const update = () => setIsMobile(mediaQuery.matches);
+    update();
+    mediaQuery.addEventListener('change', update);
+    return () => mediaQuery.removeEventListener('change', update);
+  }, []);
 
   const handleReplay = () => {
     setIsForgiven(false);
@@ -28,6 +37,7 @@ export default function SorryHero() {
   };
 
   return (
+    <MotionConfig reducedMotion={isMobile ? 'always' : 'user'}>
     <main
       className={`relative min-h-screen w-full overflow-hidden transition-colors duration-1000 ease-out ${
         isForgiven
@@ -53,17 +63,17 @@ export default function SorryHero() {
         <motion.div
           animate={{ x: ['-4%', '4%', '-4%'] }}
           transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute top-10 -left-20 h-44 w-96 rounded-full bg-white/10 blur-3xl"
+          className="absolute top-10 -left-20 h-44 w-96 rounded-full bg-white/10 blur-3xl motion-reduce:transform-none"
         />
         <motion.div
           animate={{ x: ['4%', '-5%', '4%'] }}
           transition={{ duration: 28, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute top-28 -right-24 h-56 w-[28rem] rounded-full bg-sky-200/15 blur-3xl"
+          className="absolute top-28 -right-24 h-56 w-[28rem] rounded-full bg-sky-200/15 blur-3xl motion-reduce:transform-none"
         />
         <motion.div
           animate={{ x: ['-3%', '3%', '-3%'] }}
           transition={{ duration: 25, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute bottom-12 left-1/4 h-40 w-[34rem] rounded-full bg-sky-100/10 blur-3xl"
+          className="absolute bottom-12 left-1/4 h-40 w-[34rem] rounded-full bg-sky-100/10 blur-3xl motion-reduce:transform-none"
         />
       </div>
 
@@ -274,5 +284,6 @@ export default function SorryHero() {
         </div>
       </section>
     </main>
+    </MotionConfig>
   );
 }

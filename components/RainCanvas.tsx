@@ -40,13 +40,16 @@ export default function RainCanvas({ isForgiven }: RainCanvasProps) {
     if (!ctx) return;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isSmallScreen = window.matchMedia('(max-width: 767px)').matches;
 
     let animationFrameId = 0;
     let width = window.innerWidth;
     let height = window.innerHeight;
     let rainOpacityMultiplier = forgivenRef.current ? 0 : 1;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // A full 2x canvas is disproportionately expensive on phones. The rain is
+    // decorative, so 1x is a better tradeoff for small screens.
+    const dpr = isSmallScreen ? 1 : Math.min(window.devicePixelRatio || 1, 2);
 
     const resize = () => {
       width = window.innerWidth;
@@ -61,7 +64,7 @@ export default function RainCanvas({ isForgiven }: RainCanvasProps) {
     resize();
     window.addEventListener('resize', resize);
 
-    const dropCount = width < 640 ? 95 : 175;
+    const dropCount = isSmallScreen ? 38 : 175;
     const drops: Drop[] = Array.from({ length: dropCount }, () => {
       const depth = Math.random();
       return {
@@ -76,6 +79,7 @@ export default function RainCanvas({ isForgiven }: RainCanvasProps) {
     });
 
     const ripples: Ripple[] = [];
+    let lastFrameTime = 0;
 
     const drawStaticRain = () => {
       ctx.clearRect(0, 0, width, height);
@@ -98,7 +102,13 @@ export default function RainCanvas({ isForgiven }: RainCanvasProps) {
       };
     }
 
-    const render = () => {
+    const render = (timestamp: number) => {
+      // Cap decorative animation to 30fps on phones to reduce CPU/GPU usage.
+      if (isSmallScreen && timestamp - lastFrameTime < 33) {
+        animationFrameId = window.requestAnimationFrame(render);
+        return;
+      }
+      lastFrameTime = timestamp;
       const targetMultiplier = forgivenRef.current ? 0 : 1;
       rainOpacityMultiplier += (targetMultiplier - rainOpacityMultiplier) * 0.04;
 
@@ -110,7 +120,7 @@ export default function RainCanvas({ isForgiven }: RainCanvasProps) {
           drop.y += drop.speed;
 
           if (drop.y > height + 20) {
-            if (ripples.length < 28 && Math.random() < 0.22 && !forgivenRef.current) {
+            if (!isSmallScreen && ripples.length < 28 && Math.random() < 0.22 && !forgivenRef.current) {
               ripples.push({
                 x: drop.x,
                 y: height - 10 - Math.random() * 28,

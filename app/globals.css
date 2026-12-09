@@ -14,3 +14,12 @@
     font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   }
 }
+
+/* Keep decorative effects cheap on phones. The content remains fully usable. */
+@media (max-width: 767px) {
+  .backdrop-blur-md,
+  .backdrop-blur-sm {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
